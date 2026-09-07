@@ -50,6 +50,7 @@ import GHC.Generics
 import Langchain.DocumentLoader.Core
 import Langchain.Embeddings.Core
 import Langchain.Error (llmError)
+import Langchain.HTTP.OpenAI (httpLbsWithRetry)
 import Network.HTTP.Conduit
 import Network.HTTP.Simple
   ( getResponseBody
@@ -193,7 +194,7 @@ openAIEmbeddingsRequest OpenAIEmbeddings {..} txts = do
                   )
                   request_
 
-  response <- httpLbs req manager
+  response <- httpLbsWithRetry req manager
   let status = statusCode $ getResponseStatus response
   if status >= 200 && status < 300
     then case eitherDecode (getResponseBody response) of

@@ -36,6 +36,7 @@ dependencies:
 - ollama-haskell >= 0.2.1
 - openai >= 2.2.1
 - parsec < 4
+- random < 2
 - pdf-toolbox-document == 0.1.4
 - tagsoup < 0.15
 - text >= 1.2 && < 3
@@ -72,3 +73,5 @@ tests:
     - tasty-hunit
     - filepath
     - temporary
+    - wai
+    - warp
