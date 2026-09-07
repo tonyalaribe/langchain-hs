@@ -118,6 +118,7 @@ test-suite langchain-hs-test
       Test.Langchain.HTTP.OpenAI
       Test.Langchain.LLM.Core
       Test.Langchain.LLM.Ollama
+      Test.Langchain.LLM.OpenAICompatible
       Test.Langchain.Memory.Core
       Test.Langchain.Memory.TokenBufferMemory
       Test.Langchain.OutputParser.Core

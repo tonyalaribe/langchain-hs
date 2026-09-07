@@ -25,7 +25,7 @@ module Langchain.LLM.OpenAICompatible
   , module Langchain.LLM.Core
   ) where
 
-import Control.Exception (SomeException, try)
+import Control.Exception (SomeAsyncException, SomeException, fromException, tryJust)
 import qualified Data.Aeson as Aeson
 import qualified Data.Aeson.KeyMap as KM
 import qualified Data.ByteString.Lazy.Char8 as BSL
@@ -330,6 +330,13 @@ toOpenAIMsg = LLM.to
 fromOpenAIMsg :: OpenAIV1.Message T.Text -> LLM.Message
 fromOpenAIMsg = LLM.from
 
+-- Cancellation belongs to the caller (job deadline or shutdown), not the
+-- provider error channel. Retain synchronous failures as LangchainError.
+trySynchronous :: IO a -> IO (Either SomeException a)
+trySynchronous = tryJust $ \err -> case fromException err :: Maybe SomeAsyncException of
+  Just _ -> Nothing
+  Nothing -> Just err
+
 instance LLM.LLM OpenAICompatible where
   type LLMParams OpenAICompatible = OpenAIV1.CreateChatCompletion
   type LLMStreamTokenType OpenAICompatible = OpenAIV1.ChatCompletionChunk
@@ -340,7 +347,7 @@ instance LLM.LLM OpenAICompatible where
     let openaiParams = fromMaybe _CreateChatCompletion mbLLMParams
 
     eRes <-
-      try $
+      trySynchronous $
         createChatCompletion
           openaiParams
             { OpenAIV1.messages =
@@ -362,7 +369,7 @@ instance LLM.LLM OpenAICompatible where
     let Methods {createChatCompletion} = makeMethods clientEnv apiKey Nothing Nothing
     let openaiParams = fromMaybe _CreateChatCompletion mbLLMParams
     eRes <-
-      try $
+      trySynchronous $
         createChatCompletion
           openaiParams {OpenAIV1.messages = V.fromList $ map toOpenAIMsg (NE.toList chatHistory)}
     case eRes of

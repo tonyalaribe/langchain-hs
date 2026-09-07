@@ -7,6 +7,7 @@ import qualified Test.Langchain.Embeddings.Core as EmbeddingsTest
 import qualified Test.Langchain.HTTP.OpenAI as OpenAIHTTPTest
 import qualified Test.Langchain.LLM.Core as LLMCoreTest
 import qualified Test.Langchain.LLM.Ollama as OllamaLLMTest
+import qualified Test.Langchain.LLM.OpenAICompatible as OpenAICancellationTest
 import qualified Test.Langchain.Memory.Core as MemoryTest
 import qualified Test.Langchain.Memory.TokenBufferMemory as TokenBufferMemoryTest
 import qualified Test.Langchain.OutputParser.Core as OutputParserTest
@@ -26,7 +27,8 @@ main =
   defaultMain $
     testGroup
       "Langchain"
-      [ OpenAIHTTPTest.tests
+      [ OpenAICancellationTest.tests
+      , OpenAIHTTPTest.tests
       , LLMCoreTest.tests
       , OllamaLLMTest.tests
       , PromptTemplateTest.tests
